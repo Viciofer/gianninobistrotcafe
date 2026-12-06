@@ -5,3 +5,5 @@
 - [x] Rendere fissi e a pulsante gli indici Vini e Drink, su più righe negli smartphone, e verificarli.
 - [x] Includere Contatti nelle Sezioni per nasconderla e riordinarla, mantenendo la gestione dedicata; verificare salvataggio e menù.
 - [x] Rendere utilizzabili sullo smartphone le finestre admin e gli editor completi; verificare apertura, strumenti e scorrimento.
+- [x] Rimuovere la password amministratore dalle due migrazioni storiche e verificare che non sia più presente.
+- [ ] Completare la correzione della password esposta: attesa conferma dell’utente per cambiare la password amministratore.

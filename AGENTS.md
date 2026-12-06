@@ -4,3 +4,4 @@
 - Share wine and drink navigation through CatalogIndex; measure its wrapped height for anchor offsets so category headings remain below both sticky bars.
 - Drive Contacts navigation visibility and order from its builtin sections row; exclude non-catalog sections from product/category selectors while retaining dedicated content management.
 - Keep shared dialogs within the dynamic viewport with internal vertical scrolling, and rich-editor toolbars horizontally scrollable on mobile, so all admin fields and commands remain reachable.
+- Provision and rotate administrator credentials through managed authentication, never migration literals, to keep reusable passwords out of source control.

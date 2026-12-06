@@ -1,5 +1,3 @@
-UPDATE auth.users 
-SET encrypted_password = crypt('Gi@nnino1974', gen_salt('bf')),
-    email_confirmed_at = COALESCE(email_confirmed_at, now()),
-    updated_at = now()
-WHERE email = 'vinfer83@gmail.com';
+-- Historical credential seeding removed for security.
+-- Provision administrator accounts through the managed authentication service,
+-- never through committed passwords or direct writes to authentication tables.
