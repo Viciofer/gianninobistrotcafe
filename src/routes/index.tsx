@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RichText, stripHtml } from "@/lib/rich";
+import { RichText, RichTextBlock, stripHtml } from "@/lib/rich";
 import { useEffect, useState } from "react";
-import DOMPurify from "dompurify";
 import heroImg from "@/assets/hero-sala.jpg";
 import { fetchHomeData, formatEventDate, type HomeImage } from "@/lib/home";
 
@@ -21,12 +20,6 @@ export const Route = createFileRoute("/")({
   notFoundComponent: () => <p className="p-12">Pagina non trovata.</p>,
   component: Index,
 });
-
-function useSafe(html: string) {
-  const [out, setOut] = useState(html);
-  useEffect(() => { setOut(DOMPurify.sanitize(html)); }, [html]);
-  return out;
-}
 
 function Gallery({ images, carousel, interval }: { images: HomeImage[]; carousel: boolean; interval: number }) {
   const list = images.length ? images : [{ id: "d", url: heroImg, alt: "Sala interna della Giannino Bistrot Cafè", path: null, sort_order: 0, visible: true }];
@@ -59,17 +52,17 @@ function Gallery({ images, carousel, interval }: { images: HomeImage[]; carousel
 
 function Index() {
   const { content, images, events } = Route.useLoaderData();
-  const title = useSafe(content?.title_html ?? "<p>Stesse radici,<br><em>nuovo orizzonte.</em></p>");
-  const body = useSafe(content?.body_html ?? "");
+  const title = content?.title_html ?? "<p>Stesse radici,<br><em>nuovo orizzonte.</em></p>";
+  const body = content?.body_html ?? "";
 
   return (
     <article className="px-6 md:px-16 lg:px-24 pt-4 pb-12 md:py-20 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-16">
         <div className="lg:col-span-7 flex flex-col justify-center">
-          <div className="rich-content rich-title font-serif text-5xl md:text-6xl lg:text-7xl font-light leading-[1.05] text-foreground mb-3 md:mb-10"
-            dangerouslySetInnerHTML={{ __html: title }} />
-          <div className="rich-content font-serif space-y-6 text-lg md:text-xl leading-relaxed text-muted-foreground font-light max-w-[58ch]"
-            dangerouslySetInnerHTML={{ __html: body }} />
+          <RichTextBlock className="rich-content rich-title font-serif text-5xl md:text-6xl lg:text-7xl font-light leading-[1.05] text-foreground mb-3 md:mb-10"
+            html={title} />
+          <RichTextBlock className="rich-content font-serif space-y-6 text-lg md:text-xl leading-relaxed text-muted-foreground font-light max-w-[58ch]"
+            html={body} />
         </div>
         <div className="lg:col-span-5">
           <Gallery images={images} carousel={!!content?.carousel_enabled} interval={content?.carousel_interval ?? 5} />

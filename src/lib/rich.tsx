@@ -29,9 +29,24 @@ export function cleanRich(s: string | null | undefined): string {
 export function RichText({ html, className }: { html: string | null | undefined; className?: string }) {
   const value = html ?? "";
   const isHtml = value.includes("<");
-  const [safe, setSafe] = useState<string | null>(null);
-  useEffect(() => { setSafe(isHtml ? DOMPurify.sanitize(value) : null); }, [value, isHtml]);
+  const safe = useSanitizedHtml(value);
   if (!isHtml) return <span className={cn("whitespace-pre-line", className)}>{value}</span>;
   if (safe === null) return <span className={className}>{stripHtml(value)}</span>;
   return <span className={cn("rich-inline", className)} dangerouslySetInnerHTML={{ __html: safe }} />;
+}
+
+/** Only HTML sanitized for the current input may reach an HTML sink. */
+function useSanitizedHtml(value: string): string | null {
+  const [result, setResult] = useState<{ source: string; html: string } | null>(null);
+  useEffect(() => {
+    setResult({ source: value, html: DOMPurify.sanitize(value) });
+  }, [value]);
+  return result?.source === value ? result.html : null;
+}
+
+/** SSR and first paint use React-escaped text, never stored raw markup. */
+export function RichTextBlock({ html, className }: { html: string; className?: string }) {
+  const safe = useSanitizedHtml(html);
+  if (safe === null) return <div className={className}>{stripHtml(html)}</div>;
+  return <div className={className} dangerouslySetInnerHTML={{ __html: safe }} />;
 }
