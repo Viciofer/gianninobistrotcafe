@@ -6,6 +6,7 @@
 - [x] Includere Contatti nelle Sezioni per nasconderla e riordinarla, mantenendo la gestione dedicata; verificare salvataggio e menù.
 - [x] Rendere utilizzabili sullo smartphone le finestre admin e gli editor completi; verificare apertura, strumenti e scorrimento.
 - [x] Rimuovere la password amministratore dalle due migrazioni storiche e verificare che non sia più presente.
-- [ ] Completare la correzione della password esposta: attesa conferma dell’utente per cambiare la password amministratore.
+- [x] Aggiungere nell'area admin il pulsante «Password» per cambiare la password di accesso.
+- [ ] Cambiare la password admin esposta: lo fa il proprietario con il pulsante «Password».
 - [x] Proteggere il testo Home al primo caricamento e verificare la sanitizzazione.
 - [ ] Revocare i vecchi link alle foto e sostituirli con accessi controllati: attesa conferma per invalidare i link già condivisi.

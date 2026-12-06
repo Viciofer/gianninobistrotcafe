@@ -39,6 +39,7 @@ import { Pencil, Trash2, Plus, Eye, EyeOff, Search } from "lucide-react";
 import { SortableList } from "@/components/SortableList";
 import { HomeManager } from "@/components/HomeManager";
 import { DesignManager } from "@/components/DesignManager";
+import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { fetchSections, isCatalogSection, orderCategories, sectionIcon, slugify, type SectionRow } from "@/lib/catalog";
 
 async function persistOrder(
@@ -164,6 +165,7 @@ function AdminPage() {
             <Search className="h-4 w-4" />
           </Button>
           <Link to="/" className="text-sm text-muted-foreground hover:text-accent">Sito</Link>
+          <ChangePasswordDialog />
           <Button variant="outline" size="sm" onClick={signOut}>Esci</Button>
         </div>
       </div>
