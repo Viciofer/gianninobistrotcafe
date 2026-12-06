@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Trash2, Plus, Pencil, ImagePlus, Loader2 } from "lucide-react";
 import { SortableList } from "@/components/SortableList";
 import { RichTextEditor } from "@/components/RichTextEditor";
-import { uploadHomeMedia, removeHomeMedia, formatEventDate, type HomeContent, type HomeImage, type EventRow } from "@/lib/home";
+import { uploadHomeMedia, removeHomeMedia, rotateHomeMedia, formatEventDate, type HomeContent, type HomeImage, type EventRow } from "@/lib/home";
 
 export function HomeManager() {
   const [content, setContent] = useState<HomeContent | null>(null);
@@ -112,7 +112,13 @@ export function HomeManager() {
                 onChange={(e) => setImages(images.map((x) => x.id === img.id ? { ...x, alt: e.target.value } : x))}
                 onBlur={(e) => supabase.from("home_images").update({ alt: e.target.value }).eq("id", img.id)} />
               <Button variant="ghost" size="icon" title={img.visible ? "Nascondi" : "Mostra"} onClick={async () => {
-                await supabase.from("home_images").update({ visible: !img.visible }).eq("id", img.id); load();
+                try {
+                  const patch: Partial<HomeImage> = { visible: !img.visible };
+                  if (img.visible && img.path) { const r = await rotateHomeMedia(img.path); patch.path = r.path; patch.url = r.url; }
+                  const { error } = await supabase.from("home_images").update(patch).eq("id", img.id);
+                  if (error) throw error;
+                } catch (e) { toast.error((e as Error).message); }
+                load();
               }}>{img.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}</Button>
               <Button variant="ghost" size="icon" title="Elimina" onClick={async () => {
                 if (!confirm("Eliminare questa immagine?")) return;
@@ -146,7 +152,15 @@ export function HomeManager() {
                   <p className="font-medium truncate">{stripHtml(ev.title)}</p>
                   <p className="text-xs text-muted-foreground capitalize">{formatEventDate(ev.event_date)}{ev.event_time ? ` · ${ev.event_time}` : ""}{past ? " · passato" : ""}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={async () => { await supabase.from("events").update({ visible: !ev.visible }).eq("id", ev.id); load(); }}>
+                <Button variant="ghost" size="icon" onClick={async () => {
+                  try {
+                    const patch: Partial<EventRow> = { visible: !ev.visible };
+                    if (ev.visible && ev.image_path) { const r = await rotateHomeMedia(ev.image_path); patch.image_path = r.path; patch.image_url = r.url; }
+                    const { error } = await supabase.from("events").update(patch).eq("id", ev.id);
+                    if (error) throw error;
+                  } catch (e) { toast.error((e as Error).message); }
+                  load();
+                }}>
                   {ev.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}
                 </Button>
                 <Button variant="ghost" size="icon" onClick={() => setEditingEvent(ev)}><Pencil className="h-4 w-4" /></Button>

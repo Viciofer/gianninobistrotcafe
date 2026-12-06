@@ -28,6 +28,17 @@ export async function uploadHomeMedia(file: File) {
   return { path, url: s.data.signedUrl };
 }
 
+/** Move an object to a fresh path so every previously issued signed URL stops working. */
+export async function rotateHomeMedia(path: string) {
+  const ext = path.split(".").pop() ?? "jpg";
+  const next = `${crypto.randomUUID()}.${ext}`;
+  const mv = await supabase.storage.from("home-media").move(path, next);
+  if (mv.error) throw mv.error;
+  const s = await supabase.storage.from("home-media").createSignedUrl(next, 60 * 60 * 24 * 365 * 20);
+  if (s.error || !s.data) throw s.error ?? new Error("URL non disponibile");
+  return { path: next, url: s.data.signedUrl };
+}
+
 export async function removeHomeMedia(path: string | null) {
   if (path) await supabase.storage.from("home-media").remove([path]);
 }
