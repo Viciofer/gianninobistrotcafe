@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadHomeMedia } from "@/lib/home";
+import { uploadHomeMedia, removeHomeMedia } from "@/lib/home";
 import { applyDesign, DESIGN_DEFAULTS, DESIGN_FONTS, DESIGN_PAGES, DESIGN_PRESETS, PALETTE_GROUPS, PRESET_LABELS, fetchDesign, type DesignSettings } from "@/lib/site-design";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -19,11 +19,12 @@ const colors: { key: keyof DesignSettings; label: string }[] = [
 export function DesignManager() {
   const [settings, setSettings] = useState<DesignSettings>(DESIGN_DEFAULTS);
   const [id, setId] = useState<string | null>(null);
+  const [savedPaths, setSavedPaths] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<"logo" | "background" | null>(null);
 
   useEffect(() => {
-    fetchDesign().then(({ id, settings }) => { setId(id); setSettings(settings); }).catch(() => toast.error("Impossibile caricare il design"));
+    fetchDesign().then(({ id, settings }) => { setId(id); setSettings(settings); setSavedPaths([settings.logoPath, settings.backgroundPath].filter(Boolean)); }).catch(() => toast.error("Impossibile caricare il design"));
   }, []);
 
   const update = (patch: Partial<DesignSettings>) => setSettings((prev) => ({ ...prev, ...patch }));
@@ -37,6 +38,10 @@ export function DesignManager() {
     setBusy(false);
     if (result.error) return toast.error(result.error.message);
     setId(result.data?.id ?? null);
+    // Delete files no longer used so old signed links stop working.
+    const kept = [settings.logoPath, settings.backgroundPath].filter(Boolean);
+    for (const old of savedPaths) if (!kept.includes(old)) await removeHomeMedia(old);
+    setSavedPaths(kept);
     applyDesign(settings);
     window.dispatchEvent(new Event("site-design-changed"));
     toast.success("Design applicato a tutto il sito");
